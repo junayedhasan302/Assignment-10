@@ -1,6 +1,6 @@
 # kena-becha (কেনা-বেচা) — Community Buy & Sell Marketplace
 
-> **Status:** Complete Local Implementation & Verified  
+> **Status:** Deployed & Verified in Production (external webhook/OAuth dashboard settings noted below)  
 > **Brand Name:** `kena-becha` (`কেনা-বেচা`)  
 > **Internal Assignment Identifier:** `Assignment-10`
 
@@ -8,8 +8,8 @@
 
 ## Live Demo & Repositories
 
-- **Live Frontend URL:** `<pending-deployment-url>`
-- **Live Backend API URL:** `<pending-deployment-url>`
+- **Live Frontend URL:** https://kena-becha-two.vercel.app
+- **Live Backend API URL:** https://kena-becha-server-gamma.vercel.app
 - **Main Repository:** https://github.com/junayedhasan302/Assignment-10
 - **Client Repository:** https://github.com/junayedhasan302/Assignment-10-client
 - **Server Repository:** https://github.com/junayedhasan302/Assignment-10-server
@@ -81,7 +81,7 @@ Assignment-10/
   - Non-mutating legacy currency enrichment (preserving historical USD records)
   - Currency-separated analytics totals & charts (no FX mixing)
   - Product image thumbnails & fallbacks on Checkout Success and Order Details
-- Gemini AI Shopping Assistant backed by real MongoDB listings (with safe fallback mode)
+- Multilingual Gemini AI Shopping Assistant (Bangla, Banglish, Mixed, English, Hindi, Urdu, Arabic) grounded in real MongoDB listings, with prompt-leak/mixed-script guards, exact-vs-alternative labeling, and safe database fallback mode
 - Automated backend tests (`node --test` + `mongodb-memory-server`)
 
 ---
@@ -135,7 +135,7 @@ npm run dev
 ### Backend (`server/`)
 - `npm run dev` — Start Express server with `node --watch`
 - `npm start` — Start Express server
-- `npm test` — Run backend test suite (`23/23` passing)
+- `npm test` — Run backend test suite (`57/57` passing across `12` suites)
 
 ### Frontend (`client/`)
 - `npm run dev` — Start Next.js development server (`http://localhost:3000`)
@@ -147,7 +147,7 @@ npm run dev
 
 ## Environment Variables (Summary)
 
-- **Client (`client/.env.local`):** `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_BETTER_AUTH_URL`
+- **Client (`client/.env.local` / Vercel):** `NEXT_PUBLIC_API_URL` (local dev), `BACKEND_API_URL` (Vercel same-origin `/api/*` proxy), `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_BETTER_AUTH_URL`
 - **Server (`server/.env`):** `PORT`, `NODE_ENV`, `MONGODB_URI`, `MONGODB_DB_NAME`, `CLIENT_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_CURRENCY`, `GEMINI_API_KEY`
 
 *(Never commit `.env` or `.env.local` files; see each repo's `.env.example`.)*
