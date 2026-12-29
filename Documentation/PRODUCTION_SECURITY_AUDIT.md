@@ -12,7 +12,8 @@
 - **Confirmed Vulnerabilities Discovered:** **`9`** (`1` Critical, `2` High, `3` Medium, `3` Low).
 - **Vulnerabilities Fixed:** **`9 / 9`** (`0` Critical, `0` High, `0` Medium, `0` Low remaining in inspected code & dependencies).
 - **Full Dependency Audit (`npm audit`, prod + dev):** Server **`0` vulnerabilities (`175` packages)**, Client **`0` vulnerabilities (`455` packages)**.
-- **Automated Tests:** **`47 / 47` backend tests passed** (`9` suites, up from `26` baseline), **ESLint `0` errors / `0` warnings**, **Next.js build `19/19` routes**.
+- **Automated Tests:** **`50 / 50` backend tests passed** (`10` suites, up from `26` baseline), **ESLint `0` errors / `0` warnings**, **Next.js build `19/19` routes**.
+- **Vercel Serverless Compatibility:** Implemented in `server/server.js` (default-exports `app`, guards `app.listen()` behind `!process.env.VERCEL`), `server/src/config/db.js` (cached `connectPromise`, Linux/Vercel native DNS), `server/src/config/bootstrap.js` (idempotent ordered bootstrap), `server/src/app.js` (lazy cold-start middleware), and `server/src/config/auth.js` (environment-aware `SameSite`/`Secure` cookies). See [VERCEL_DEPLOYMENT_GUIDE.md](./VERCEL_DEPLOYMENT_GUIDE.md).
 
 ---
 
