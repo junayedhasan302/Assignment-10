@@ -8,7 +8,7 @@
 
 ## Live Demo & Repositories
 
-- **Live Frontend URL:** https://kena-becha-two.vercel.app
+- **Live Frontend URL:** https://kena-becha-bd.vercel.app *(fallback: https://kena-becha-two.vercel.app)*
 - **Live Backend API URL:** https://kena-becha-server-gamma.vercel.app
 - **Main Repository:** https://github.com/junayedhasan302/Assignment-10
 - **Client Repository:** https://github.com/junayedhasan302/Assignment-10-client

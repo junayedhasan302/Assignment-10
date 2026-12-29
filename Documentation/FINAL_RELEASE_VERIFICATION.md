@@ -96,3 +96,30 @@
 - **Automated & infrastructure checks:** All passing (`57/57` backend tests, ESLint `0`, build `19/19`, live `/api/health`, `/api/auth/providers`, `/api/users/profile` `401`, `/api/analytics/admin` `401`, Stripe webhook `enabled` + `400` signature validation, contact/footer cleanup verified live).
 - **Unverified externally gated flows:** Live Google OAuth consent callback, live credentialed Admin/Buyer/Seller browser walkthrough, full live Stripe Test Mode checkout fulfillment against prod DB, and `npm audit --omit=dev`.
 - **Verdict:** **READY FOR SUBMISSION (with documented manual owner checks before demo/grading)** — no code defects remain; all unverified items strictly depend on owner credentials or external dashboards.
+
+---
+
+## 7. Primary Frontend Domain Update (`kena-becha-bd.vercel.app`)
+
+**Date:** 2026-12-30  
+**Preferred Domain (`kena-becha.vercel.app`):** Unavailable (`403 forbidden`, owned by another Vercel account).  
+**Selected Domain (Priority #1 Candidate):** **`https://kena-becha-bd.vercel.app`** — assigned to existing Vercel project `kena-becha` (`prj_s8tdPCmKpkHp3WG9G48UnPg6PnU6`).  
+**Fallback Domain (Retained):** `https://kena-becha-two.vercel.app` (verified still returning HTTP `200` on `/` and `/api/health`).
+
+### Env Vars Updated (Names Only — No Values Exposed)
+- Backend (`kena-becha-server`, Production): `CLIENT_URL` and `BETTER_AUTH_URL` updated to `https://kena-becha-bd.vercel.app`.
+- Backend redeployed: **`dpl_C2pZEAwxiLqN2q7Dhh4PAWbR9uxv`** (`READY` → `https://kena-becha-server-gamma.vercel.app`).
+- Frontend (`kena-becha`): uses relative same-origin `/api/*` proxy via `BACKEND_API_URL`, no redeploy required (`dpl_255KViiy2QQABGAMRyp1o4wBvdV4`, `READY`).
+
+### Production Verification on `https://kena-becha-bd.vercel.app`
+- **HTTP probes (all `200`):** `/`, `/listings`, `/categories`, `/login`, `/register`, `/assistant`, `/contact`, `/api/health`, `/api/categories`, `/api/listings`, `/api/auth/providers`.
+- **Fallback domain probes (all `200`):** `https://kena-becha-two.vercel.app/` and `/api/health`.
+- **Direct backend health (`200`):** `https://kena-becha-server-gamma.vercel.app/api/health`.
+- **Google OAuth app-side redirect URI:** Live probe confirmed `https://accounts.google.com/o/oauth2/v2/auth` receives exact **`redirect_uri=https://kena-becha-bd.vercel.app/api/auth/callback/google`** (`CLIENT_ID_CONFIGURED: True`).
+- **Live browser QA (`/`, `/listings`, `/login`, `/register`, `/assistant`):** All **PASS**, `10k budget e Samsung phone ache?` returned `HTTP 200` (`aiMode: "gemini"`, `hasExactMatch: false`, `matchType: "broadened_alternatives"`) with honest Bengali reply and `Alternative` badges; **`0`** console errors and **`0`** HTTP `>= 400` responses.
+
+### Manual Google Cloud Console Action Required
+Add the new production URLs in **Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client ID**:
+- **Authorized JavaScript origin:** `https://kena-becha-bd.vercel.app`
+- **Authorized redirect URI:** `https://kena-becha-bd.vercel.app/api/auth/callback/google`
+*(Optionally keep `https://kena-becha-two.vercel.app` and its callback URI as fallback.)*
