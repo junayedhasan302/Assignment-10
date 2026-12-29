@@ -1,0 +1,6 @@
+[submodule "client"]
+	path = client
+	url = https://github.com/junayedhasan302/Assignment-10-client.git
+[submodule "server"]
+	path = server
+	url = https://github.com/junayedhasan302/Assignment-10-server.git
