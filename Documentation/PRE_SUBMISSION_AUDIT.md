@@ -366,3 +366,42 @@
 
 ### Final Verdict
 **CONDITIONALLY READY FOR SUBMISSION** — All application code, multilingual AI Finder fixes, security controls, automated tests (`57/57`), ESLint (`0`), production build (`19/19`), GitHub pushes, Vercel production deployments (`READY`), and live smoke tests **passed**. Only the two external dashboard configurations above (`STRIPE_WEBHOOK_SECRET` and Google OAuth redirect URI confirmation) remain for the user.
+
+---
+
+## 11. Final Contact Cleanup & Live Stripe Webhook Configuration
+
+**Date:** 2026-12-30
+
+### 1. Contact Placeholders & Fake Social Links Removed (`client` commit `2aa2d3c`)
+- Removed `support@kena-becha.local`, `+880 1700-000000`, fake social links (`x.com`, `facebook.com`, `linkedin.com`), unbacked Contact form submission, and toast-only Newsletter form from:
+  - `client/src/app/contact/page.js`
+  - `client/src/components/layout/Footer.jsx`
+- Retained `Dhaka, Bangladesh` in both places, added an honest notice (`Support contact details not yet configured`) with links to `AI Assistant`, `Seller Onboarding`, and `Browse Listings`, and preserved the 4-column dark footer layout.
+- Verified live on `https://kena-becha-two.vercel.app/contact`: zero placeholder emails/phones/social links in DOM/HTML, zero console errors, zero HTTP `>= 400` responses.
+
+### 2. Stripe Test Mode Webhook Configured & Deployed
+- **Account:** Authenticated Stripe CLI sandbox (`Junayed Hasan sandbox`, `acct_1UllyHK7wNPU0x8x`).
+- **Webhook ID:** `we_1Us9uAK7wNPU0x8xozcvZlAk` (`enabled`)
+- **Endpoint:** `https://kena-becha-server-gamma.vercel.app/api/payments/webhook`
+- **Events:** `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `checkout.session.async_payment_failed`, `charge.refunded`
+- **Vercel Env:** Signing secret piped directly into `STRIPE_WEBHOOK_SECRET` (Production) on `kena-becha-server` (never printed or exposed). Confirmed listed via `vercel env ls`.
+- **Live Signature Check:** `POST https://kena-becha-server-gamma.vercel.app/api/payments/webhook` with an invalid `stripe-signature` now returns **HTTP 400** (previously `503` when secret was unset), confirming signature validation is live.
+- **Full signed end-to-end payment test:** Live real-card/end-to-end Stripe Checkout test was **not** executed against production MongoDB; webhook concurrency/idempotency/reservation/refund safety are covered by automated backend suites (`57/57` passed).
+
+### 3. Latest Production Deployments
+| Project | Deployment ID | Ready State | Production Alias |
+|---|---|---|---|
+| **Frontend (`kena-becha`)** | `dpl_255KViiy2QQABGAMRyp1o4wBvdV4` | **READY** | https://kena-becha-two.vercel.app |
+| **Backend (`kena-becha-server`)** | `dpl_8LRNQ5tnv3u3nCjB8dZ4ue1Cevum` | **READY** | https://kena-becha-server-gamma.vercel.app |
+
+### 4. Git Status (Updated)
+- `client/`: **`2aa2d3c`** (pushed to `origin/master`)
+- `server/`: **`987e35a`** (pushed to `origin/master`, unchanged code; redeployed for `STRIPE_WEBHOOK_SECRET`)
+- Parent (`Assignment-10`): Updated `client` submodule pointer and audit report.
+
+### 5. Remaining External / Manual Checks
+1. **Google OAuth live sign-in (`BLOCKED` — no Google Cloud Console access):** Confirm `https://kena-becha-two.vercel.app/api/auth/callback/google` is listed under Authorized Redirect URIs in Google Cloud Console and test browser login once.
+2. **Preferred domain (`kena-becha.vercel.app`):** Unavailable (`403`, owned by another Vercel account); active domain remains `https://kena-becha-two.vercel.app`.
+3. **Admin/Buyer/Seller live browser logins:** Covered thoroughly by automated backend suites (`57/57`); live browser login requires user-provided credentials (never stored in repo).
+4. **Production `npm audit --omit=dev`:** Blocked in sandbox (`403` to `registry.npmjs.org`).
