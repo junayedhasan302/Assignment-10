@@ -5,7 +5,7 @@
 ## Business Collections
 
 1. **`users`**
-   - Fields: `name`, `email` (unique index), `profileImage`, `phone`, `address`, `role` (`user` | `seller` | `admin`), `sellerStatus` (`null` | `pending` | `approved` | `rejected`), `businessName`, `businessDescription`, `isBanned`, `wishlist` (`string[]`), `createdAt`, `updatedAt`.
+   - Fields: `name`, `email` (unique index), `profileImage`, `phone`, `address`, `role` (`user` | `seller` | `admin`), `sellerStatus` (`null` | `pending` | `approved` | `rejected`), `businessName`, `businessDescription`, `isBanned`, `isVerified`, `wishlist` (`string[]`), `createdAt`, `updatedAt`.
 2. **`categories`**
    - Fields: `name` (unique index), `description`, `image`, `isActive`, `createdAt`.
 3. **`listings`**
@@ -20,5 +20,5 @@
 7. **`sellerApplications`**
    - Fields: `userId`, `businessName`, `businessDescription`, `nidOrDocument`, `status` (`pending` | `approved` | `rejected`), `reviewedBy`, `reviewedAt`, `createdAt`.
 8. **`notifications`** *(Added for Phase 9 persistent event notifications)*
-   - Fields: `userId`, `type` (`seller_application` | `listing_moderation` | `order_new` | `payment_success` | `order_status`), `title`, `message`, `link`, `isRead`, `createdAt`.
+   - Fields: `userId`, `type` (`seller_application` | `listing_moderation` | `order_new` | `payment_success` | `order_status` | `account_verification`), `title`, `message`, `link`, `isRead`, `createdAt`.
    - Index: `{ userId: 1, createdAt: -1 }`.
