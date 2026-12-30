@@ -447,3 +447,29 @@
 - **Frontend production build (`npm.cmd --prefix client run build`):** **19/19 routes compiled cleanly**.
 - **Vercel Production:** `dpl_BAq8LjSWBTfwK8TiEyMbitfrfKc6` (`READY`) → `https://kena-becha-bd.vercel.app`.
 - **Unverified Live (Requires Owner Credentials):** Two-tab interactive Admin ↔ User switching in the live browser requires signing into an Admin and a User account in the same browser profile (no Admin password stored in repo).
+
+---
+
+## 14. Complete Review System Fix & Assignment Compliance
+
+**Date:** 2026-12-30  
+**Server Commit:** `efa8402` (`dpl_6rgGHjzKQYMhyMcJaYBVHZ3r8oV3`, `READY` → `https://kena-becha-server-gamma.vercel.app`)  
+**Client Commit:** `e570044` (`dpl_HfZqTQpuazMbrMay6UNvff8i7zCH`, `READY` → `https://kena-becha-bd.vercel.app`)
+
+### Root Causes Fixed
+1. **Backend validation gaps (`server/src/module/review/review.controller.js`):** Empty/whitespace-only comments were accepted and mismatched client-supplied `listingId` values were silently ignored instead of rejected with `400`.
+2. **Missing per-order review status (`server/src/module/order/order.controller.js`):** `GET /api/orders/my` did not include `hasReview` / `reviewRating`, forcing the Buyer Dashboard to keep showing an active **Leave Review** button even after a delivered order was already reviewed.
+3. **Frontend Review modal UX & Dark Mode defects (`client/src/app/dashboard/user/page.js`):** The modal lacked dark-mode surfaces/text contrast (white-on-white title in Dark Mode), lacked an interactive accessible star selector, lacked double-submit loading state (`submittingReview`), lacked inline validation/error feedback, and had no `Reviewed` badge state or `Deliver to review` hint for shipped orders.
+
+### Changes Implemented
+- `server/src/module/review/review.controller.js`: Rejects empty/whitespace-only or `>1000`-char comments (`400`), rejects mismatched `listingId` (`400`), preserves `verifyToken`, buyer ownership (`403`), `status === 'delivered'` (`400`), unique-index duplicate protection (`409`), and admin-only moderation.
+- `server/src/module/order/order.controller.js`: Attaches `hasReview` and `reviewRating` via a single batched MongoDB query (no N+1) on `GET /api/orders/my`.
+- `server/tests/reviews_workflow.test.js` *(new)*: 10 isolated integration tests covering unauthenticated (`401`), all 5 ineligible statuses (`pending`/`confirmed`/`shipped`/`cancelled`/`refunded` → `400`), wrong buyer (`403`), invalid ratings (`400`), empty/whitespace/overlong comments (`400`), mismatched `listingId` (`400`), successful submission reflected in listing reviews, seller rating summary, `GET /api/reviews/my`, and `GET /api/orders/my` `hasReview`, duplicate prevention (`409`), and admin-only moderation (`403` for non-admin, `DELETE` resets `hasReview`).
+- `client/src/app/dashboard/user/page.js`: Accessible 1–5 star rating buttons (`aria-label`/`aria-pressed`), required trimmed comment with counter (`0/1000`), inline error alert, `submittingReview` double-submit guard, Dark Mode modal styling, `Reviewed · X/5` badge for reviewed orders, and `Deliver to review` hint on shipped orders.
+- `client/src/app/listings/[id]/page.js`: Dark Mode badge contrast polish (`stone-100 dark:bg-stone-800`).
+
+### Verification Evidence
+- **Backend tests (`npm.cmd --prefix server test`):** **67/67 passed** (`13` suites, `0` failed).
+- **Frontend ESLint (`npm.cmd --prefix client run lint`):** **0 errors, 0 warnings**.
+- **Frontend production build (`npm.cmd --prefix client run build`):** **19/19 routes compiled cleanly**.
+- **Production limitation:** No fake production reviews were created and no production order statuses were mutated; live interactive review submission requires an existing eligible `delivered` order in production.
