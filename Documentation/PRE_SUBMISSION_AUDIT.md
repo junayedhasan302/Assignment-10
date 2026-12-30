@@ -419,3 +419,31 @@
 - **Wishlist OFF UI State Lag Fix (`client` commit `8d7758b`, Vercel `dpl_8dDWgurdx9zCe3MFzwmbfsUmxpZs`):** **FIXED & VERIFIED LIVE.** `updateWishlist()` syncs `user.wishlist` immediately from server-confirmed `res.data.wishlist` with instant toast, duplicate-click guard, and `aria-pressed`/`aria-label`. Verified ON → OFF → ON → Reload → OFF → Reload live on `https://kena-becha-bd.vercel.app` (`0` console errors, `0` HTTP `>= 400`).
 - **Blocked (External Credentials / Disposable Data):** Live Admin/Seller dashboard walkthroughs and live Stripe Test Mode checkout against prod DB.
 - **Verdict:** **READY FOR SUBMISSION**. *(See `Documentation/FINAL_RELEASE_VERIFICATION.md` Section 8 for full evidence.)*
+
+---
+
+## 13. Cross-Tab Authentication Session Synchronization (`client` commit `57abaff`)
+
+**Date:** 2026-12-30  
+**Architecture Decision:** Better Auth uses shared same-origin browser cookies, so all tabs on `https://kena-becha-bd.vercel.app` must synchronize to the **same** currently authenticated account (no independent Admin/User sessions in separate tabs of the same browser profile).
+
+### Root Causes Identified
+1. No cross-tab auth event signaling (`BroadcastChannel` / `storage` event) existed between tabs.
+2. `client/src/lib/auth-client.js` cached the JWT in memory per tab (`60_000` ms) with no invalidation epoch, allowing superseded in-flight token fetches or stale JWTs to persist after another tab logged out or switched accounts.
+3. `AuthProvider.jsx` did not clear `user` on `401`/`403` errors during background `refreshUser(false)` calls, allowing a stale Admin/User identity to remain visible.
+4. `apiFetch()` did not notify `AuthProvider` on `401 Unauthorized` responses for authenticated calls.
+5. `login/page.js`, `register/page.js`, and `GoogleAuthButton.jsx` did not broadcast lifecycle events or clear stale token caches across tabs.
+
+### Changes Implemented (`client` `57abaff`, Vercel `dpl_BAq8LjSWBTfwK8TiEyMbitfrfKc6`)
+- `client/src/lib/auth-sync.js` *(new)*: Secret-free `BroadcastChannel('kenabecha-auth-sync')` + `localStorage` `storage` event fallback deduplicated by event ID, plus local `401` expiration listeners. Never transmits tokens, cookies, passwords, emails, roles, or user objects.
+- `client/src/lib/auth-client.js`: Added `tokenEpoch` generation guard and shortened in-memory JWT cache TTL to `30_000` ms so cleared caches cannot be repopulated by stale in-flight token requests.
+- `client/src/lib/api.js`: Clears token cache and fires `notifyLocalAuthExpired()` on `401` for `auth: true` requests.
+- `client/src/components/auth/AuthProvider.jsx`: Uses `authGenRef` generation guarding, clears stale UI/cache immediately on cross-tab `login`/`logout`/`expired`/`session-changed`, clears `user` on any `401`/`403`, re-verifies live role via `/api/users/profile`, and adds a throttled `visibilitychange` re-check (`2000` ms cooldown).
+- `client/src/app/login/page.js`, `client/src/app/register/page.js`, `client/src/components/auth/GoogleAuthButton.jsx`: Broadcast `'login'` / `'session-changed'` events and clear stale token caches.
+
+### Verification Evidence
+- **Backend tests (`npm.cmd --prefix server test`):** **57/57 passed** (`12` suites, `0` failed).
+- **Frontend ESLint (`npm.cmd --prefix client run lint`):** **0 errors, 0 warnings**.
+- **Frontend production build (`npm.cmd --prefix client run build`):** **19/19 routes compiled cleanly**.
+- **Vercel Production:** `dpl_BAq8LjSWBTfwK8TiEyMbitfrfKc6` (`READY`) → `https://kena-becha-bd.vercel.app`.
+- **Unverified Live (Requires Owner Credentials):** Two-tab interactive Admin ↔ User switching in the live browser requires signing into an Admin and a User account in the same browser profile (no Admin password stored in repo).

@@ -163,3 +163,24 @@ Add the new production URLs in **Google Cloud Console → APIs & Services → Cr
 
 ### Final Verdict
 **READY FOR SUBMISSION** — Google OAuth (`kena-becha-bd.vercel.app`), live QA Buyer workflow, role isolation, AI Finder, responsive mobile UI, contact/footer cleanup, Stripe webhook signature validation (`400`), backend tests (`57/57`), ESLint (`0`), and production build (`19/19`) all passed. Only optional live Admin/Seller/disposable-Checkout walkthroughs remain gated on owner credentials/disposable data.
+
+---
+
+## 9. Cross-Tab Authentication Session Synchronization Update
+
+**Date:** 2026-12-30  
+**Client Commit:** `57abaff` (`master` → `origin/master`)  
+**Vercel Production Deployment:** `dpl_BAq8LjSWBTfwK8TiEyMbitfrfKc6` (`READY`, aliased to `https://kena-becha-bd.vercel.app`)  
+**Backend Changes:** None (server-side JWT/JWKS verification and live MongoDB role checks preserved unchanged).
+
+### Verification Summary
+| Check | Status | Evidence |
+|---|---|---|
+| Backend automated suite (`npm.cmd --prefix server test`) | **PASS** | `57/57` passed (`12` suites, `0` failed) |
+| Frontend ESLint (`npm.cmd --prefix client run lint`) | **PASS** | `0` errors, `0` warnings |
+| Frontend production build (`npm.cmd --prefix client run build`) | **PASS** | `19/19` routes compiled cleanly |
+| Vercel Production deployment | **PASS** | `dpl_BAq8LjSWBTfwK8TiEyMbitfrfKc6` (`READY`) → `https://kena-becha-bd.vercel.app` |
+| Live two-tab Admin ↔ User browser switching | **BLOCKED** | Requires owner's Admin + User credentials in the same live browser profile (never stored in repo or exposed in chat) |
+
+### Architecture Note
+All browser tabs on `https://kena-becha-bd.vercel.app` share the same Better Auth cookie session. Cross-tab sync ensures login, logout, account switching, and `401`/`403` invalidations immediately clear per-tab JWT caches and stale UI state, then re-verify live identity and role directly with the server. No tokens, cookies, passwords, emails, or roles are ever broadcast across tabs.
