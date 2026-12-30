@@ -123,3 +123,43 @@ Add the new production URLs in **Google Cloud Console → APIs & Services → Cr
 - **Authorized JavaScript origin:** `https://kena-becha-bd.vercel.app`
 - **Authorized redirect URI:** `https://kena-becha-bd.vercel.app/api/auth/callback/google`
 *(Optionally keep `https://kena-becha-two.vercel.app` and its callback URI as fallback.)*
+
+---
+
+## 8. Final Release QA — Live Buyer Workflow, OAuth Confirmation & Regression Results
+
+**Timestamp:** `2026-12-30T00:08Z` (`2026-12-30T06:08+06:00`)  
+**Primary Production URL:** `https://kena-becha-bd.vercel.app`  
+**Fallback Production URL:** `https://kena-becha-two.vercel.app`
+
+### Google OAuth Status
+- **Live Google OAuth on `https://kena-becha-bd.vercel.app`:** **PASS (User-Confirmed)** — user manually confirmed successful Google OAuth sign-in on the new primary production domain.
+
+### Workflow Status Matrix
+| Workflow | Status | Evidence |
+|---|---|---|
+| **Google OAuth live login (`kena-becha-bd.vercel.app`)** | **PASS (User-Confirmed)** | Manually confirmed successful by project owner |
+| **QA Buyer Registration, Login, Reload & Logout** | **PASS** | Dedicated QA buyer (`qa-buyer-relcheck-1230@example.com`, no password exposed) registered via `/register` → redirected to `/dashboard/user` → reload persisted session → logout (`POST /api/auth/sign-out` `200`) → `/dashboard/user` redirected to `/login` |
+| **Browse, Search, Reset, Sort, Listing Details & Wishlist** | **PASS** *(1 low-severity UI note)* | Search `Canon` (`1 of 1`), Reset (`2 of 2`), Sort `Price: High to Low`, Detail page (`Hoco ES62`), Wishlist toggle ON/OFF (`POST /api/users/wishlist/:id` `200`, restored `wishlist: []`) |
+| **Role Isolation (Buyer & Logged-Out)** | **PASS** | Logged-in Buyer blocked on `/dashboard/admin` and `/dashboard/seller` (redirected to `/unauthorized`); logged-out requests to `/api/users/profile`, `/api/analytics/admin`, `/api/orders/my`, `/api/seller-applications` all returned **HTTP `401`**; unknown route `/does-not-exist-qa` returned **HTTP `404`** |
+| **Seller Application Form Render (`/become-seller`)** | **PASS** | Form rendered cleanly for logged-in Buyer (not submitted to avoid polluting production Admin queue) |
+| **AI Finder (`১০ হাজার টাকার মধ্যে ফোন দেখাও`)** | **PASS** | `POST /api/ai/assistant` `200` — honest Bengali no-phone reply + 2 `Alternative` badges |
+| **Responsive Mobile (`390x844` on `/` & `/listings`)** | **PASS** | Zero horizontal overflow (`375px` content width inside `390px` viewport) |
+| **Live Console & Network Errors** | **PASS** | **`0`** console errors, **`0`** HTTP `>= 400` responses |
+| **Backend Automated Suite (`npm test`)** | **PASS** | **`57/57` passed** (`12` suites, `0` failed) |
+| **Frontend ESLint & Production Build** | **PASS** | ESLint **`0`** errors/warnings; Next.js build **`19/19`** routes compiled |
+| **Stripe Webhook Live Signature Validation** | **PASS** | Invalid `stripe-signature` probe returned **HTTP `400`** (secret active) |
+| **Live Admin Workflow (moderation, approvals, analytics)** | **BLOCKED** | Requires owner's Admin browser login (no Admin credentials stored in repo). Covered in automated suites (`57/57`) |
+| **Live Approved Seller Workflow (create/edit/submit listings)** | **BLOCKED** | Requires Admin approval of a dedicated Seller test account. Covered in automated suites (`57/57`) |
+| **Live Stripe Test Mode Checkout E2E on Production DB** | **BLOCKED** | Requires disposable QA listing + intentional Test Mode purchase (existing real listings not altered). Concurrency/idempotency/webhook/refund safety covered in automated suites (`57/57`) |
+
+### Minor Defects Discovered
+1. ~~**Low Severity — Wishlist OFF visual state lag on listing detail page:**~~ **FIXED & VERIFIED LIVE (`client` commit `8d7758b`, Vercel deployment `dpl_8dDWgurdx9zCe3MFzwmbfsUmxpZs`).**
+   - Exposed `updateWishlist(nextWishlist)` on `AuthProvider` so `POST /api/users/wishlist/:id` updates `user.wishlist` synchronously from the server-confirmed array (`res.data.wishlist`) with immediate `"Added to wishlist."` / `"Removed from wishlist."` toast, double-click guard (`togglingWishlist`), and `aria-pressed` / `aria-label` accessibility state.
+   - Live browser QA on `https://kena-becha-bd.vercel.app/listings/6b3383ab41effa1ba14d7ee5`: **Initial OFF → ON (immediate + toast) → OFF (immediate + toast) → ON (immediate + toast) → Reload (persisted ON) → OFF (immediate + toast) → Reload (persisted OFF) → Logout** — all **PASS**, **`0`** console errors, **`0`** HTTP `>= 400`.
+
+### QA Record Note
+- Created 1 dedicated non-admin QA buyer account (`qa-buyer-relcheck-1230@example.com`, `role = 'user'`, `wishlist = []`, 0 orders, 0 seller applications) for live verification; no existing users, listings, orders, or payments were modified or deleted.
+
+### Final Verdict
+**READY FOR SUBMISSION** — Google OAuth (`kena-becha-bd.vercel.app`), live QA Buyer workflow, role isolation, AI Finder, responsive mobile UI, contact/footer cleanup, Stripe webhook signature validation (`400`), backend tests (`57/57`), ESLint (`0`), and production build (`19/19`) all passed. Only optional live Admin/Seller/disposable-Checkout walkthroughs remain gated on owner credentials/disposable data.

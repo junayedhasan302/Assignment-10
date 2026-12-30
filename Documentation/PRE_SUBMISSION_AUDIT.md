@@ -405,3 +405,17 @@
 2. **Preferred domain (`kena-becha.vercel.app`):** Unavailable (`403`, owned by another Vercel account); active domain remains `https://kena-becha-two.vercel.app`.
 3. **Admin/Buyer/Seller live browser logins:** Covered thoroughly by automated backend suites (`57/57`); live browser login requires user-provided credentials (never stored in repo).
 4. **Production `npm audit --omit=dev`:** Blocked in sandbox (`403` to `registry.npmjs.org`).
+
+---
+
+## 12. Final Release QA Summary (`https://kena-becha-bd.vercel.app`)
+
+**Date:** 2026-12-30  
+- **Primary URL:** https://kena-becha-bd.vercel.app (fallback: https://kena-becha-two.vercel.app)
+- **Google OAuth:** **PASS (User-Confirmed)** on `https://kena-becha-bd.vercel.app`.
+- **Live QA Buyer & Role Isolation:** **PASS** (register, dashboard reload persistence, search/reset/sort/detail/wishlist toggle, `/dashboard/admin` & `/dashboard/seller` denied → `/unauthorized`, `/become-seller` renders cleanly, AI Finder honest no-phone + `Alternative` badges, mobile `390x844` zero overflow, logout + logged-out redirect to `/login`; `0` console errors, `0` HTTP `>= 400`).
+- **Live API Security Probes:** `/api/users/profile`, `/api/analytics/admin`, `/api/orders/my`, `/api/seller-applications` → all **HTTP `401`**; unknown route → **HTTP `404`**; invalid Stripe webhook signature → **HTTP `400`**.
+- **Automated Checks:** Backend **`57/57`** (`12` suites), ESLint **`0`** errors/warnings, Next.js build **`19/19`** routes.
+- **Wishlist OFF UI State Lag Fix (`client` commit `8d7758b`, Vercel `dpl_8dDWgurdx9zCe3MFzwmbfsUmxpZs`):** **FIXED & VERIFIED LIVE.** `updateWishlist()` syncs `user.wishlist` immediately from server-confirmed `res.data.wishlist` with instant toast, duplicate-click guard, and `aria-pressed`/`aria-label`. Verified ON → OFF → ON → Reload → OFF → Reload live on `https://kena-becha-bd.vercel.app` (`0` console errors, `0` HTTP `>= 400`).
+- **Blocked (External Credentials / Disposable Data):** Live Admin/Seller dashboard walkthroughs and live Stripe Test Mode checkout against prod DB.
+- **Verdict:** **READY FOR SUBMISSION**. *(See `Documentation/FINAL_RELEASE_VERIFICATION.md` Section 8 for full evidence.)*
